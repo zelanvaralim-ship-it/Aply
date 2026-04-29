@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>وایگارد VPN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #050507; --deep: #0b0b0f; --card: #111118;
+      --border: rgba(255,255,255,0.06);
+      --gold: #c9a84c; --gold-light: #f0cc72;
+      --cyan: #00e5ff; --green: #00ff87; --red: #ff4d6d;
+      --text: #e8e8f0; --muted: #6a6a80;
+      --glow-gold: rgba(201,168,76,0.35);
+    }
+    html, body { width:100%; min-height:100vh; background:var(--black); color:var(--text); font-family:'Vazirmatn',sans-serif; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+
+    .page { display:none; position:relative; z-index:1; max-width:420px; margin:0 auto; padding:0 20px 60px; min-height:100vh; flex-direction:column; align-items:center; animation:fadeUp 0.4s ease both; }
+    .page.active { display:flex; }
+
+    .back-btn { align-self:flex-start; display:flex; align-items:center; gap:6px; margin-top:24px; margin-bottom:10px; color:var(--muted); font-size:13px; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:color .2s; }
+    .back-btn:active { color:var(--text); }
+    .back-btn span { font-size:18px; }
+
+    /* HOME HEADER */
+    .header { width:100%; padding:52px 0 36px; text-align:center; animation:fadeDown .9s ease both; }
+    .logo-wrap { display:inline-flex; align-items:center; justify-content:center; width:80px; height:80px; border-radius:22px; background:linear-gradient(145deg,#1a1a26,#0e0e16); border:1px solid var(--border); box-shadow:0 0 40px var(--glow-gold),inset 0 1px 0 rgba(255,255,255,0.06); margin-bottom:22px; position:relative; overflow:hidden; }
+    .logo-wrap::after { content:''; position:absolute; inset:-40%; background:conic-gradient(from 0deg,transparent 70%,rgba(201,168,76,0.15) 100%); animation:spin 6s linear infinite; }
+    .logo-icon { font-size:36px; position:relative; z-index:1; filter:drop-shadow(0 0 10px var(--gold)); }
+    .title { font-weight:800; font-size:28px; letter-spacing:-0.5px; color:#fff; line-height:1.2; }
+    .title span { background:linear-gradient(135deg,var(--gold),var(--gold-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .subtitle-tag { display:inline-block; margin-top:10px; padding:4px 12px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:20px; font-size:11px; letter-spacing:1px; color:var(--muted); font-family:'Rajdhani',sans-serif; font-weight:500; text-transform:uppercase; }
+
+    .status { display:flex; align-items:center; gap:7px; padding:8px 18px; background:rgba(0,255,135,0.06); border:1px solid rgba(0,255,135,0.18); border-radius:30px; margin-bottom:36px; animation:fadeUp .8s .3s ease both; }
+    .status-dot { width:7px; height:7px; background:var(--green); border-radius:50%; box-shadow:0 0 8px var(--green); animation:pulse 2s ease infinite; }
+    .status-text { font-size:12px; color:var(--green); font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:1px; }
+
+    /* CARDS */
+    .cards { width:100%; display:flex; flex-direction:column; gap:14px; animation:fadeUp .9s .5s ease both; }
+    .card { position:relative; width:100%; background:var(--card); border-radius:20px; border:1px solid var(--border); padding:22px 20px; display:flex; align-items:center; gap:16px; cursor:pointer; overflow:hidden; transition:transform .2s ease,border-color .2s ease; -webkit-tap-highlight-color:transparent; }
+    .card::before { content:''; position:absolute; inset:0; opacity:0; transition:opacity .3s ease; border-radius:inherit; }
+    .card:active { transform:scale(0.975); }
+    .card:active::before { opacity:1; }
+    .card-test { border-color:rgba(0,229,255,0.12); }
+    .card-test::before { background:radial-gradient(circle at 30% 50%,rgba(0,229,255,0.08) 0%,transparent 70%); }
+    .card-test:active { border-color:var(--cyan); }
+    .card-test .card-icon-bg { background:rgba(0,229,255,0.1); box-shadow:0 0 20px rgba(0,229,255,0.15); }
+    .card-test .card-icon,.card-test .card-arrow { color:var(--cyan); }
+    .card-test .card-badge { background:rgba(0,229,255,0.1); color:var(--cyan); border-color:rgba(0,229,255,0.2); }
+    .card-vip { border-color:rgba(201,168,76,0.3); background:linear-gradient(145deg,#141420,#0f0f1a); box-shadow:0 4px 40px rgba(201,168,76,0.1); }
+    .card-vip::before { background:radial-gradient(circle at 30% 50%,rgba(201,168,76,0.12) 0%,transparent 70%); }
+    .card-vip:active { border-color:var(--gold); }
+    .card-vip .card-icon-bg { background:rgba(201,168,76,0.12); box-shadow:0 0 20px rgba(201,168,76,0.2); }
+    .card-vip .card-icon,.card-vip .card-arrow { color:var(--gold); }
+    .card-vip .card-badge { background:rgba(201,168,76,0.1); color:var(--gold-light); border-color:rgba(201,168,76,0.25); }
+    .card-vip::after { content:''; position:absolute; top:-60%; right:-20%; width:40%; height:200%; background:linear-gradient(105deg,transparent,rgba(255,220,100,0.04),transparent); transform:skewX(-20deg); pointer-events:none; }
+    .card-download { border-color:rgba(0,255,135,0.1); }
+    .card-download::before { background:radial-gradient(circle at 30% 50%,rgba(0,255,135,0.07) 0%,transparent 70%); }
+    .card-download:active { border-color:var(--green); }
+    .card-download .card-icon-bg { background:rgba(0,255,135,0.08); box-shadow:0 0 20px rgba(0,255,135,0.12); }
+    .card-download .card-icon,.card-download .card-arrow { color:var(--green); }
+    .card-download .card-badge { background:rgba(0,255,135,0.08); color:var(--green); border-color:rgba(0,255,135,0.18); }
+    .card-icon-bg { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .card-icon { font-size:24px; }
+    .card-body { flex:1; display:flex; flex-direction:column; gap:4px; }
+    .card-top { display:flex; align-items:center; gap:8px; }
+    .card-title { font-weight:700; font-size:15px; color:var(--text); }
+    .card-badge { font-family:'Rajdhani',sans-serif; font-size:10px; font-weight:600; letter-spacing:1px; padding:2px 7px; border-radius:6px; border:1px solid; text-transform:uppercase; }
+    .card-desc { font-size:12px; color:var(--muted); line-height:1.5; }
+    .card-arrow { font-size:18px; opacity:.7; flex-shrink:0; transition:transform .2s ease; }
+    .card:active .card-arrow { transform:translateX(-4px); }
+
+    .divider { width:100%; height:1px; background:linear-gradient(to right,transparent,var(--border),transparent); margin:32px 0 28px; }
+    .brand { text-align:center; animation:fadeUp .8s .9s ease both; }
+    .brand-line { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px; }
+    .brand-line-bar { width:30px; height:1px; background:linear-gradient(to right,transparent,rgba(201,168,76,0.4)); }
+    .brand-line-bar:last-child { background:linear-gradient(to left,transparent,rgba(201,168,76,0.4)); }
+    .brand-diamond { width:6px; height:6px; background:var(--gold); transform:rotate(45deg); box-shadow:0 0 8px var(--gold); }
+    .brand-en { font-family:'Bebas Neue',cursive; font-size:22px; letter-spacing:5px; color:var(--gold-light); text-transform:uppercase; text-shadow:0 0 20px var(--glow-gold); line-height:1; }
+    .brand-sub { font-family:'Rajdhani',sans-serif; font-size:11px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; margin-top:6px; }
+
+    /* INNER PAGE HEADER */
+    .page-header { width:100%; text-align:center; padding:20px 0 28px; }
+    .page-icon { font-size:48px; margin-bottom:14px; display:block; }
+    .page-title { font-weight:800; font-size:22px; color:#fff; margin-bottom:6px; }
+    .page-title span { background:linear-gradient(135deg,var(--gold),var(--gold-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-subtitle { font-size:13px; color:var(--muted); line-height:1.6; }
+
+    /* ALERT */
+    .alert-box { width:100%; border-radius:18px; padding:24px 20px; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+    .alert-box.red { background:rgba(255,77,109,0.07); border:1px solid rgba(255,77,109,0.2); }
+    .alert-box.gold { background:rgba(201,168,76,0.07); border:1px solid rgba(201,168,76,0.2); }
+    .alert-icon { font-size:36px; }
+    .alert-title { font-weight:700; font-size:16px; color:#fff; }
+    .alert-msg { font-size:13px; color:var(--muted); line-height:1.7; }
+
+    /* CAPACITY */
+    .capacity-wrap { width:100%; margin-top:10px; }
+    .capacity-label { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px; font-family:'Rajdhani',sans-serif; letter-spacing:1px; }
+    .capacity-bar { width:100%; height:8px; background:rgba(255,255,255,0.06); border-radius:10px; overflow:hidden; }
+    .capacity-fill { height:100%; background:linear-gradient(to right,var(--red),#ff6b6b); border-radius:10px; }
+
+    /* INPUTS */
+    .input-wrap { width:100%; margin-bottom:16px; }
+    .input-label { font-size:12px; color:var(--muted); margin-bottom:8px; letter-spacing:.5px; display:block; }
+    .input-field { width:100%; padding:16px 18px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:14px; color:var(--text); font-size:15px; font-family:'Vazirmatn',sans-serif; outline:none; transition:border-color .2s,box-shadow .2s; direction:ltr; text-align:left; }
+    .input-field::placeholder { color:var(--muted); }
+    .input-field:focus { border-color:rgba(201,168,76,0.4); box-shadow:0 0 0 3px rgba(201,168,76,0.08); }
+    .input-field.error { border-color:rgba(255,77,109,0.5); box-shadow:0 0 0 3px rgba(255,77,109,0.08); }
+    .error-msg { font-size:11px; color:var(--red); margin-top:6px; display:none; }
+    .error-msg.show { display:block; }
+
+    /* BUTTONS */
+    .btn { width:100%; padding:16px; border-radius:14px; font-family:'Vazirmatn',sans-serif; font-weight:700; font-size:15px; cursor:pointer; border:none; outline:none; transition:transform .15s ease,opacity .2s; -webkit-tap-highlight-color:transparent; margin-top:4px; }
+    .btn:active { transform:scale(0.97); }
+    .btn-gold { background:linear-gradient(135deg,var(--gold),var(--gold-light)); color:#0a0a0a; }
+    .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+    .btn-outline:active { background:rgba(255,255,255,0.04); }
+
+    /* PLAN CARDS */
+    .plan-cards { width:100%; display:flex; flex-direction:column; gap:12px; }
+    .plan-card { width:100%; background:var(--card); border-radius:18px; border:1px solid var(--border); padding:20px; cursor:pointer; display:flex; align-items:center; gap:14px; transition:transform .2s,border-color .2s; -webkit-tap-highlight-color:transparent; position:relative; overflow:hidden; }
+    .plan-card:active { transform:scale(0.975); }
+    .plan-card.popular { border-color:rgba(201,168,76,0.35); background:linear-gradient(145deg,#141420,#0f0f1a); }
+    .plan-card.popular::before { content:'پرفروش'; position:absolute; top:12px; left:14px; font-size:9px; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 8px; background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.3); border-radius:6px; color:var(--gold-light); }
+    .plan-icon-bg { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:20px; }
+    .plan-1gb .plan-icon-bg { background:rgba(0,229,255,0.1); }
+    .plan-5gb .plan-icon-bg { background:rgba(201,168,76,0.12); }
+    .plan-10gb .plan-icon-bg { background:rgba(0,255,135,0.08); }
+    .plan-body { flex:1; }
+    .plan-name { font-weight:700; font-size:16px; color:#fff; margin-bottom:2px; }
+    .plan-price { font-size:13px; color:var(--muted); }
+    .plan-price strong { color:var(--gold-light); font-size:15px; }
+    .plan-arrow { font-size:18px; color:var(--muted); }
+
+    /* PAYMENT */
+    .pay-options { width:100%; display:flex; flex-direction:column; gap:12px; margin-top:4px; }
+    .pay-card { width:100%; background:var(--card); border-radius:18px; border:1px solid var(--border); padding:20px; cursor:pointer; display:flex; align-items:center; gap:14px; transition:transform .2s; -webkit-tap-highlight-color:transparent; }
+    .pay-card:active { transform:scale(0.975); }
+    .pay-card.pay-rial { border-color:rgba(0,229,255,0.12); }
+    .pay-card.pay-ton { border-color:rgba(201,168,76,0.2); }
+    .pay-icon { font-size:28px; }
+    .pay-body { flex:1; }
+    .pay-title { font-weight:700; font-size:15px; color:#fff; margin-bottom:2px; }
+    .pay-desc { font-size:12px; color:var(--muted); }
+
+    /* WALLET */
+    .wallet-box { width:100%; background:rgba(201,168,76,0.05); border:1px solid rgba(201,168,76,0.2); border-radius:18px; padding:20px; }
+    .wallet-label { font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-family:'Rajdhani',sans-serif; margin-bottom:10px; }
+    .wallet-addr { font-family:monospace; font-size:12px; color:var(--gold-light); word-break:break-all; line-height:1.6; direction:ltr; text-align:left; background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid rgba(255,255,255,0.05); }
+    .copy-btn { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:12px; width:100%; padding:12px; background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.25); border-radius:10px; color:var(--gold-light); font-size:13px; font-weight:600; cursor:pointer; transition:background .2s; -webkit-tap-highlight-color:transparent; font-family:'Vazirmatn',sans-serif; }
+    .copy-btn:active { background:rgba(201,168,76,0.2); }
+    .copy-btn.copied { background:rgba(0,255,135,0.1); border-color:rgba(0,255,135,0.3); color:var(--green); }
+
+    .info-box { width:100%; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:12px; }
+    .info-row { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+    .info-row:last-child { border-bottom:none; }
+    .info-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; margin-top:6px; flex-shrink:0; }
+    .info-row p { font-size:12px; color:var(--muted); line-height:1.6; }
+    .info-row p strong { color:var(--text); }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+    @keyframes spin     { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+<!-- PAGE 1: HOME -->
+<div class="page active" id="page-home">
+  <div class="header">
+    <div class="logo-wrap"><span class="logo-icon">🛡️</span></div>
+    <div class="title">وایگارد <span>VPN</span></div>
+    <div class="subtitle-tag">Secure · Fast · Private</div>
+  </div>
+  <div class="status">
+    <div class="status-dot"></div>
+    <div class="status-text">SERVERS ONLINE</div>
+  </div>
+  <div class="cards">
+    <div class="card card-test" onclick="goTo('page-test')">
+      <div class="card-icon-bg"><span class="card-icon">⚡</span></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">دریافت اشتراک تست</div>
+          <div class="card-badge">رایگان</div>
+        </div>
+        <div class="card-desc">آزمایش رایگان سرویس بدون نیاز به پرداخت</div>
+      </div>
+      <div class="card-arrow">‹</div>
+    </div>
+    <div class="card card-vip" onclick="goTo('page-vip-phone')">
+      <div class="card-icon-bg"><span class="card-icon">👑</span></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">خرید اشتراک VIP</div>
+          <div class="card-badge">Premium</div>
+        </div>
+        <div class="card-desc">سرعت بالا، سرورهای اختصاصی و پشتیبانی ۲۴ ساعته</div>
+      </div>
+      <div class="card-arrow">‹</div>
+    </div>
+    <div class="card card-download">
+      <div class="card-icon-bg"><span class="card-icon">📲</span></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">دانلود برنامه</div>
+          <div class="card-badge">Android</div>
+        </div>
+        <div class="card-desc">نصب اپلیکیشن رسمی وایگارد روی گوشی</div>
+      </div>
+      <div class="card-arrow">‹</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="brand">
+    <div class="brand-line">
+      <div class="brand-line-bar"></div>
+      <div class="brand-diamond"></div>
+      <div class="brand-line-bar"></div>
+    </div>
+    <div class="brand-en">VAYGUARD VPN</div>
+    <div class="brand-sub">Official Collection</div>
+  </div>
+</div>
+
+<!-- PAGE 2: TEST — FULL CAPACITY -->
+<div class="page" id="page-test">
+  <div class="back-btn" onclick="goTo('page-home')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">⚡</span>
+    <div class="page-title">اشتراک <span>تست</span></div>
+    <div class="page-subtitle">وضعیت ظرفیت اشتراک رایگان</div>
+  </div>
+  <div class="alert-box red">
+    <div class="alert-icon">🚫</div>
+    <div class="alert-title">ظرفیت تکمیل شده</div>
+    <div class="capacity-wrap">
+      <div class="capacity-label">
+        <span>ظرفیت باقی‌مانده</span>
+        <span style="color:var(--red);font-weight:700;">0 / 150</span>
+      </div>
+      <div class="capacity-bar"><div class="capacity-fill" style="width:100%"></div></div>
+    </div>
+    <div class="alert-msg">متأسفانه در حال حاضر ظرفیتی برای اشتراک تست وجود ندارد.<br/>لطفاً ساعاتی بعد دوباره تلاش کنید.</div>
+  </div>
+  <div style="margin-top:24px;width:100%;">
+    <button class="btn btn-outline" onclick="goTo('page-home')">بازگشت به منو اصلی</button>
+  </div>
+</div>
+
+<!-- PAGE 3: VIP — PHONE -->
+<div class="page" id="page-vip-phone">
+  <div class="back-btn" onclick="goTo('page-home')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">👑</span>
+    <div class="page-title">اشتراک <span>VIP</span></div>
+    <div class="page-subtitle">برای ادامه، شماره موبایل خود را وارد کنید</div>
+  </div>
+  <div style="width:100%">
+    <div class="input-wrap">
+      <label class="input-label">شماره موبایل</label>
+      <input class="input-field" id="phone-input" type="tel" placeholder="09XXXXXXXXX" maxlength="12" inputmode="numeric" />
+      <div class="error-msg" id="phone-error">شماره موبایل باید ۱۲ رقم باشد</div>
+    </div>
+    <button class="btn btn-gold" onclick="checkPhone()">ادامه ←</button>
+  </div>
+</div>
+
+<!-- PAGE 4: VIP — PASSWORD -->
+<div class="page" id="page-vip-pass">
+  <div class="back-btn" onclick="goTo('page-vip-phone')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">🔐</span>
+    <div class="page-title">رمز <span>عبور</span></div>
+    <div class="page-subtitle">رمز عبور داده شده را وارد کنید</div>
+  </div>
+  <div style="width:100%">
+    <div class="input-wrap">
+      <label class="input-label">رمز عبور</label>
+      <input class="input-field" id="pass-input" type="text" placeholder="conf-****-**-***" autocomplete="off" />
+      <div class="error-msg" id="pass-error">رمز عبور نادرست است. لطفاً دوباره امتحان کنید.</div>
+    </div>
+    <button class="btn btn-gold" onclick="checkPass()">ورود ←</button>
+  </div>
+</div>
+
+<!-- PAGE 5: PLANS -->
+<div class="page" id="page-plans">
+  <div class="back-btn" onclick="goTo('page-vip-pass')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">💎</span>
+    <div class="page-title">انتخاب <span>پلن</span></div>
+    <div class="page-subtitle">پلن مناسب خود را انتخاب کنید</div>
+  </div>
+  <div class="plan-cards">
+    <div class="plan-card plan-1gb" onclick="selectPlan('1GB','350,000 تومان')">
+      <div class="plan-icon-bg">📦</div>
+      <div class="plan-body">
+        <div class="plan-name">1 GB</div>
+        <div class="plan-price"><strong>350,000</strong> تومان</div>
+      </div>
+      <div class="plan-arrow">‹</div>
+    </div>
+    <div class="plan-card plan-5gb popular" onclick="selectPlan('5GB','1,500,000 تومان')">
+      <div class="plan-icon-bg">🚀</div>
+      <div class="plan-body">
+        <div class="plan-name">5 GB</div>
+        <div class="plan-price"><strong>1,500,000</strong> تومان</div>
+      </div>
+      <div class="plan-arrow">‹</div>
+    </div>
+    <div class="plan-card plan-10gb" onclick="selectPlan('10GB','3,000,000 تومان')">
+      <div class="plan-icon-bg">⚡</div>
+      <div class="plan-body">
+        <div class="plan-name">10 GB</div>
+        <div class="plan-price"><strong>3,000,000</strong> تومان</div>
+      </div>
+      <div class="plan-arrow">‹</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 6: PAYMENT METHOD -->
+<div class="page" id="page-payment">
+  <div class="back-btn" onclick="goTo('page-plans')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">💳</span>
+    <div class="page-title">روش <span>پرداخت</span></div>
+    <div class="page-subtitle">پلن انتخابی: <span id="selected-plan-label" style="color:var(--gold-light)"></span></div>
+  </div>
+  <div class="pay-options">
+    <div class="pay-card pay-rial" onclick="goTo('page-rial-unavailable')">
+      <div class="pay-icon">🏦</div>
+      <div class="pay-body">
+        <div class="pay-title">پرداخت ریالی</div>
+        <div class="pay-desc">کارت‌های شتاب، ویزا و مسترکارت</div>
+      </div>
+      <div style="font-size:18px;color:var(--muted)">‹</div>
+    </div>
+    <div class="pay-card pay-ton" onclick="goTo('page-ton')">
+      <div class="pay-icon">💎</div>
+      <div class="pay-body">
+        <div class="pay-title">پرداخت ارزی &nbsp;<span style="font-family:'Rajdhani';font-size:12px;color:var(--gold);">TON</span></div>
+        <div class="pay-desc">پرداخت با ارز دیجیتال TON</div>
+      </div>
+      <div style="font-size:18px;color:var(--muted)">‹</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 7: RIAL UNAVAILABLE -->
+<div class="page" id="page-rial-unavailable">
+  <div class="back-btn" onclick="goTo('page-payment')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">🏦</span>
+    <div class="page-title">پرداخت <span>ریالی</span></div>
+  </div>
+  <div class="alert-box gold">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-title">درگاه موقتاً در دسترس نیست</div>
+    <div class="alert-msg">
+      متأسفانه در حال حاضر درگاه پرداخت ریالی در دسترس نمی‌باشد.<br/><br/>
+      لطفاً از روش پرداخت ارزی <strong style="color:var(--gold-light)">TON</strong> استفاده کنید یا بعداً مراجعه فرمایید.
+    </div>
+  </div>
+  <div style="margin-top:20px;width:100%;display:flex;flex-direction:column;gap:10px;">
+    <button class="btn btn-gold" onclick="goTo('page-ton')">پرداخت با TON ←</button>
+    <button class="btn btn-outline" onclick="goTo('page-payment')">بازگشت</button>
+  </div>
+</div>
+
+<!-- PAGE 8: TON PAYMENT -->
+<div class="page" id="page-ton">
+  <div class="back-btn" onclick="goTo('page-payment')"><span>›</span> بازگشت</div>
+  <div class="page-header">
+    <span class="page-icon">💎</span>
+    <div class="page-title">پرداخت با <span>TON</span></div>
+    <div class="page-subtitle">آدرس کیف پول را کپی کرده و مبلغ را واریز نمایید</div>
+  </div>
+
+  <div class="wallet-box">
+    <div class="wallet-label">آدرس کیف پول TON</div>
+    <div class="wallet-addr">UQB7WU0Kk86HBZj7jWCVFf0LdOFQQZ6SRGENU86pdIIpdQcf</div>
+    <div class="copy-btn" id="copy-btn" onclick="copyWallet()">
+      <span>📋</span><span id="copy-text">کپی آدرس</span>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <div class="info-row">
+      <div class="info-dot"></div>
+      <p>قیمت فعلی هر TON: <strong>230,000 تومان</strong></p>
+    </div>
+    <div class="info-row">
+      <div class="info-dot"></div>
+      <p>به هر مقدار که واریز کنید، <strong>به کیف پول شما اضافه می‌شود به‌طور خودکار</strong></p>
+    </div>
+    <div class="info-row">
+      <div class="info-dot"></div>
+      <p>پس از واریز، موجودی حداکثر ظرف <strong>۵ دقیقه</strong> اعمال می‌شود</p>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;width:100%;">
+    <button class="btn btn-outline" onclick="goTo('page-home')">بازگشت به منو اصلی</button>
+  </div>
+</div>
+
+<script>
+  const WALLET = 'UQB7WU0Kk86HBZj7jWCVFf0LdOFQQZ6SRGENU86pdIIpdQcf';
+  const CORRECT_PASS = 'conf-2026zx-udp';
+
+  function goTo(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const t = document.getElementById(id);
+    if (t) { t.classList.add('active'); window.scrollTo(0,0); }
+  }
+
+  function checkPhone() {
+    const val = document.getElementById('phone-input').value.trim();
+    const err = document.getElementById('phone-error');
+    const inp = document.getElementById('phone-input');
+    if (/^\d{12}$/.test(val)) {
+      inp.classList.remove('error'); err.classList.remove('show');
+      goTo('page-vip-pass');
+    } else {
+      inp.classList.add('error'); err.classList.add('show');
+    }
+  }
+
+  function checkPass() {
+    const val = document.getElementById('pass-input').value.trim();
+    const err = document.getElementById('pass-error');
+    const inp = document.getElementById('pass-input');
+    if (val === CORRECT_PASS) {
+      inp.classList.remove('error'); err.classList.remove('show');
+      goTo('page-plans');
+    } else {
+      inp.classList.add('error'); err.classList.add('show');
+    }
+  }
+
+  function selectPlan(name, price) {
+    document.getElementById('selected-plan-label').textContent = name + ' — ' + price;
+    goTo('page-payment');
+  }
+
+  function copyWallet() {
+    const btn = document.getElementById('copy-btn');
+    const txt = document.getElementById('copy-text');
+    const done = () => {
+      btn.classList.add('copied'); txt.textContent = 'کپی شد ✓';
+      setTimeout(() => { btn.classList.remove('copied'); txt.textContent = 'کپی آدرس'; }, 2500);
+    };
+    if (navigator.clipboard) { navigator.clipboard.writeText(WALLET).then(done); }
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = WALLET; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta); done();
+    }
+  }
+
+  document.getElementById('phone-input').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g,'');
+  });
+</script>
+</body>
+</html>
